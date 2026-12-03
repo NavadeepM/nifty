@@ -24,10 +24,10 @@ async function imageAction(id:string,file:File,arg:string):Promise<ToolResult>{
 }
 async function pdfAction(id:string,files:File[],arg:string):Promise<ToolResult>{
  const bytes=await Promise.all(files.map(f=>f.arrayBuffer()));
- if(id==="pdf-merge"){if(files.length<2)throw Error("Select at least two PDF files.");const out=await PDFDocument.create();for(const b of bytes){const doc=await PDFDocument.load(b);(await out.copyPages(doc,doc.getPageIndices())).forEach(p=>out.addPage(p));}return fileResult(new Blob([await out.save()],{type:"application/pdf"}),"nifty-merged.pdf");}
+ if(id==="pdf-merge"){if(files.length<2)throw Error("Select at least two PDF files.");const out=await PDFDocument.create();for(const b of bytes){const doc=await PDFDocument.load(b);(await out.copyPages(doc,doc.getPageIndices())).forEach(p=>out.addPage(p));}return fileResult(new Blob([new Uint8Array(await out.save()).buffer as ArrayBuffer],{type:"application/pdf"}),"nifty-merged.pdf");}
  const doc=await PDFDocument.load(bytes[0]);const pages=doc.getPages();
  if(id==="pdf-info")return {text:"File: "+files[0].name+"\nPages: "+pages.length+"\nTitle: "+(doc.getTitle()||"Not set")+"\nAuthor: "+(doc.getAuthor()||"Not set")};
- if(id==="pdf-rotate"){const a=Number(arg)||90;if(![90,180,270].includes(a))throw Error("Enter 90, 180 or 270.");pages.forEach(p=>p.setRotation(degrees((p.getRotation().angle+a)%360)));return fileResult(new Blob([await doc.save()],{type:"application/pdf"}),"nifty-rotated.pdf");}
+ if(id==="pdf-rotate"){const a=Number(arg)||90;if(![90,180,270].includes(a))throw Error("Enter 90, 180 or 270.");pages.forEach(p=>p.setRotation(degrees((p.getRotation().angle+a)%360)));return fileResult(new Blob([new Uint8Array(await doc.save()).buffer as ArrayBuffer],{type:"application/pdf"}),"nifty-rotated.pdf");}
  if(id==="pdf-split"){let ids=doc.getPageIndices();if(arg.trim()){const s=new Set<number>();for(const part of arg.split(",")){const m=part.trim().match(/^(\d+)(?:-(\d+))?$/);if(!m)throw Error("Use page numbers like 1,3,5-7.");const a=Number(m[1]),b=Number(m[2]||m[1]);if(a<1||b>pages.length||a>b)throw Error("Page range outside this PDF.");for(let n=a;n<=b;n++)s.add(n-1);}ids=[...s].sort((a,b)=>a-b);}const out=await PDFDocument.create();(await out.copyPages(doc,ids)).forEach(p=>out.addPage(p));return fileResult(new Blob([await out.save()],{type:"application/pdf"}),"nifty-pages.pdf");}
  throw Error("Unsupported PDF action.");
 }
