@@ -1,7 +1,7 @@
 {
   "name": "nifty",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,9 @@
     "typescript": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "lucide-react": "^0.468.0"
+    "lucide-react": "^0.468.0",
+    "pdf-lib": "^1.17.1",
+    "jszip": "^3.10.1"
   },
   "devDependencies": {}
 }
