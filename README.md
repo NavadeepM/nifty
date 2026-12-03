@@ -18,16 +18,16 @@ npm run build
 npm run preview
 ```
 
-## Current tool collection
+## Current tool collection\n\nThe current catalog contains **50 tools across 11 categories**.
 
-- **Developer:** JSON formatter, JSON/CSV conversion, Base64, URL encoding, UUID generation, JWT decoder, regex tester, HTML escaping, CSS minifier, SQL formatter, number-base converter and SHA-256.
-- **Text:** case conversion, word counter, Lorem ipsum, duplicate-line removal, line sorting, text reversal, Markdown cleanup and line comparison.
+- **Developer:** JSON formatting/validation, JSON/CSV conversion, Base64, URL encoding, UUID generation, JWT decoder, regex tester, HTML escaping, CSS minifier, SQL formatter, XML formatter, number-base converter, SHA-256 and data URL decoding.
+- **Text:** case conversion, word counter, Lorem ipsum, duplicate-line removal, line sorting, text reversal, Markdown cleanup, slug generation and line comparison.
 - **Images:** resize, compress, convert to PNG/JPEG/WebP, grayscale, flip, inspect dimensions and export Base64.
 - **PDF:** merge, split selected pages, inspect metadata and rotate pages.
 - **Data:** JSON to CSV and CSV to JSON.
-- **Design:** HEX/RGB/HSL conversion, CSS gradients and WCAG contrast checking.
+- **Design:** HEX/RGB/HSL conversion, CSS gradients, WCAG contrast checking and color palette generation.
 - **Security:** local password generation and SHA-256 hashing.
-- **Utilities:** timestamp conversion, common unit conversion, percentage and number-base calculators.
+- **Utilities:** timestamp conversion, common unit conversion, percentage and number-base calculators, plus QR code generation.
 - **Files:** file information, ZIP creation and ZIP extraction.
 - **Media:** audio/video file information.
 
