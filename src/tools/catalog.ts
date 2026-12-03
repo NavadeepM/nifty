@@ -47,6 +47,11 @@ export const tools: Tool[] = [
   {id:"zip-extract",name:"Extract ZIP archive",description:"Extract files from a ZIP archive.",category:"Files",icon:"folder-open",kind:"file",accept:".zip,application/zip"},
   {id:"audio-info",name:"Audio file information",description:"Inspect audio file format and size.",category:"Media",icon:"audio-lines",kind:"file",accept:"audio/*"},
   {id:"video-info",name:"Video file information",description:"Inspect video file format and size.",category:"Media",icon:"video",kind:"file",accept:"video/*"},
-  {id:"data-url",name:"Data URL decoder",description:"Decode a Base64 data URL into a file.",category:"Developer",icon:"file-down",kind:"text"}
+  {id:"data-url",name:"Data URL decoder",description:"Decode a Base64 data URL into a file.",category:"Developer",icon:"file-down",kind:"text"},
+  {id:"json-validate",name:"JSON validator",description:"Check JSON syntax and report clear errors.",category:"Developer",icon:"badge-check",kind:"text"},
+  {id:"xml-format",name:"XML formatter",description:"Indent and format XML markup.",category:"Developer",icon:"file-code",kind:"text"},
+  {id:"slug",name:"Slug generator",description:"Turn titles into clean URL-friendly slugs.",category:"Text",icon:"link",kind:"text"},
+  {id:"color-palette",name:"Color palette generator",description:"Create a coordinated palette from a HEX color.",category:"Design",icon:"swatch-book",kind:"text"},
+  {id:"qr-code",name:"QR code generator",description:"Create a downloadable QR code from text or a URL.",category:"Utilities",icon:"qr-code",kind:"text"}
 ];
 export const categories = ["All tools","Developer","Text","Images","PDF","Data","Design","Security","Utilities","Files","Media"];
