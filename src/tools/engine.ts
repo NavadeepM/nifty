@@ -1,5 +1,6 @@
 import { PDFDocument, degrees } from "pdf-lib";
 import JSZip from "jszip";
+import QRCode from "qrcode";
 import type { Tool } from "./catalog";
 export type ToolResult = { text?: string; blob?: Blob; filename?: string };
 const clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n));
@@ -41,6 +42,7 @@ export async function runTool(tool:Tool,input:string,files:File[]):Promise<ToolR
  let result="";
  switch(tool.id){
  case "json-format":result=JSON.stringify(JSON.parse(input),null,2);break;
+ case "json-validate":JSON.parse(input);result="Valid JSON ✓";break;
  case "json-to-csv":{const a=JSON.parse(input);if(!Array.isArray(a)||!a.length||typeof a[0]!=="object")throw Error("Provide a non-empty JSON array of objects.");const keys=[...new Set(a.flatMap((o:any)=>Object.keys(o)))];const cell=(v:any)=>'"'+String(v??"").replace(/"/g,'""')+'"';result=[keys.map(cell).join(","),...a.map((o:any)=>keys.map(k=>cell(o[k])).join(","))].join("\n");break;}
  case "csv-to-json":{const lines=input.trim().split(/\r?\n/);if(lines.length<2)throw Error("Provide CSV with a header and data row.");const parse=(line:string)=>{const a:string[]=[];let s="",q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'){s+='"';i++;}else if(c==='"')q=!q;else if(c===","&&!q){a.push(s);s="";}else s+=c;}a.push(s);return a;};const keys=parse(lines[0]);result=JSON.stringify(lines.slice(1).filter(Boolean).map(line=>{const vals=parse(line);return Object.fromEntries(keys.map((k,i)=>[k,vals[i]??""]));}),null,2);break;}
  case "base64":result=input.startsWith("decode:")?decodeURIComponent(escape(atob(input.slice(7).trim()))):btoa(unescape(encodeURIComponent(input)));break;
@@ -51,6 +53,10 @@ export async function runTool(tool:Tool,input:string,files:File[]):Promise<ToolR
  case "jwt":{const p=input.trim().split(".");if(p.length!==3)throw Error("A JWT must have three parts.");const dec=(s:string)=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));result=JSON.stringify({header:dec(p[0]),payload:dec(p[1]),signature:"Not verified. This tool only decodes."},null,2);break;}
  case "regex":{const [pattern,...rest]=input.split("\n"),body=rest.join("\n"),m=pattern.match(/^\/(.*)\/([gimsuy]*)$/),re=new RegExp(m?m[1]:pattern,m?m[2]:"g");result=[...body.matchAll(re)].map(x=>"Match: "+x[0]+" at "+x.index).join("\n")||"No matches found.";break;}
  case "html-escape":result=input.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");break;
+ case "xml-format":{const raw=input.replace(/>\\s*</g,"><").replace(/></g,">\\n<");let depth=0;result=raw.split("\\n").map(line=>{const t=line.trim();if(/^<\\//.test(t))depth=Math.max(0,depth-1);const out="  ".repeat(depth)+t;if(/^<[^!?/][^>]*[^/]?>$/.test(t)&&!/<\\//.test(t))depth++;return out;}).join("\\n");break;}
+ case "slug":result=input.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");break;
+ case "color-palette":{const c=hex(input);const rgb=(r:number,g:number,b:number)=>"#"+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("").toUpperCase();const mix=(target:number,t:number)=>c.r;const base=[c.r,c.g,c.b];result=[0,.18,.36,.54,.72].map((t,i)=>{const vals=base.map(v=>v+(255-v)*t);return "Tint "+(i+1)+": "+rgb(vals[0],vals[1],vals[2]);}).concat(["Base: "+rgb(c.r,c.g,c.b)]).join("\\n");break;}
+ case "qr-code":{if(!input.trim())throw Error("Enter text or a URL to encode.");const data=await QRCode.toDataURL(input,{width:900,margin:2});const response=await fetch(data);return fileResult(await response.blob(),"nifty-qr-code.png");}
  case "css-minify":result=input.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s+/g," ").replace(/\s*([{}:;,])\s*/g,"$1").trim();break;
  case "sql-format":result=input.replace(/\s+/g," ").replace(/\b(SELECT|FROM|WHERE|GROUP BY|ORDER BY|HAVING|LIMIT|JOIN|LEFT JOIN|RIGHT JOIN|INNER JOIN|ON|INSERT INTO|VALUES|UPDATE|SET|DELETE FROM)\b/gi,"\n$1").trim();break;
  case "case":result=input.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());break;
