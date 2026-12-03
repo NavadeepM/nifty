@@ -1,0 +1,17 @@
+{
+  "name": "Nifty — Your Everyday Workspace",
+  "short_name": "Nifty",
+  "description": "A thoughtful collection of useful browser tools.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f5",
+  "theme_color": "#705ee8",
+  "icons": [
+    {
+      "src": "/nifty-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
